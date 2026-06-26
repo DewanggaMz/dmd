@@ -68,6 +68,7 @@ DMD::DMD(uint8_t panelsWide, uint8_t panelsHigh)
     row1 = DisplaysTotal<<4;
     row2 = DisplaysTotal<<5;
     row3 = ((DisplaysTotal<<2)*3)<<2;
+    brightness = 255;
     size_t ramSize = (size_t)DisplaysTotal * DMD_RAM_SIZE_uint8_tS;
 
 #if defined(ESP32) && defined(MALLOC_CAP_INTERNAL)
@@ -299,6 +300,20 @@ void DMD::clearScreen(uint8_t bNormal)
         memset(bDMDScreenRAM,0x00,DMD_RAM_SIZE_uint8_tS*DisplaysTotal);
 }
 
+void DMD::setBrightness(uint8_t brightness)
+{
+    this->brightness = brightness;
+
+    if (brightness == 0) {
+        OE_DMD_ROWS_OFF();
+    }
+}
+
+uint8_t DMD::getBrightness() const
+{
+    return brightness;
+}
+
 /*--------------------------------------------------------------------------------------
  Draw or clear a line from x1,y1 to x2,y2
 --------------------------------------------------------------------------------------*/
@@ -503,7 +518,22 @@ void DMD::scanDisplayBySPI()
         bDMDuint8_t=0;
         break;
     }
-    OE_DMD_ROWS_ON();
+
+    uint8_t currentBrightness = brightness;
+    if (currentBrightness == 0) {
+        OE_DMD_ROWS_OFF();
+    } else if (currentBrightness == 255) {
+        OE_DMD_ROWS_ON();
+    } else {
+        uint16_t onTime = ((uint16_t)currentBrightness * DMD_MAX_BRIGHTNESS_US + 127) / 255;
+        if (onTime == 0) {
+            onTime = 1;
+        }
+
+        OE_DMD_ROWS_ON();
+        delayMicroseconds(onTime);
+        OE_DMD_ROWS_OFF();
+    }
 }
 
 void DMD::selectFont(const uint8_t * font)

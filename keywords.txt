@@ -20,6 +20,8 @@ charWidth			KEYWORD2
 drawMarquee			KEYWORD2
 stepMarquee			KEYWORD2
 clearScreen			KEYWORD2
+setBrightness			KEYWORD2
+getBrightness			KEYWORD2
 drawLine				KEYWORD2
 drawCircle			KEYWORD2
 drawBox				KEYWORD2

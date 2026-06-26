@@ -135,6 +135,10 @@ LED Panel Layout in RAM
 #define DMD_BITSPERPIXEL		1      //1 bit per pixel, use more bits to allow for pwm screen brightness control
 #define DMD_RAM_SIZE_uint8_tS	((DMD_PIXELS_ACROSS*DMD_BITSPERPIXEL/8)*DMD_PIXELS_DOWN)
                                   // (32x * 1 / 8) = 4 uint8_ts, * 16y = 64 uint8_ts per screen here.
+#ifndef DMD_MAX_BRIGHTNESS_US
+#define DMD_MAX_BRIGHTNESS_US 800
+#endif
+
 // Lookup table for DMD::writePixel to make the pixel indexing routine faster.
 extern const uint8_t bPixelLookupTable[8];
 
@@ -185,6 +189,12 @@ class DMD
   //Clear the screen in DMD RAM
   void clearScreen( uint8_t bNormal );
 
+  //Set display brightness, 0 is off and 255 is full brightness
+  void setBrightness( uint8_t brightness );
+
+  //Read current display brightness
+  uint8_t getBrightness() const;
+
   //Draw or clear a line from x1,y1 to x2,y2
   void drawLine( int x1, int y1, int x2, int y2, uint8_t bGraphicsMode );
 
@@ -232,6 +242,9 @@ class DMD
 
     //scanning pointer into bDMDScreenRAM, setup init @ 48 for the first valid scan
     volatile uint8_t bDMDuint8_t;
+
+    //Brightness control, 0 is off and 255 is full brightness
+    volatile uint8_t brightness;
     
     // Uninitialised pointer to SPI object
     SPIClass *dmdSPI = nullptr;

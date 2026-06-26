@@ -72,6 +72,7 @@ void setup(void)
 
    //clear/init the DMD pixels held in RAM
    dmd.clearScreen( true );   //true is normal (all pixels off), false is negative (all pixels on)
+   dmd.setBrightness(200);    //0 is off, 255 is full brightness
 
 }
 
